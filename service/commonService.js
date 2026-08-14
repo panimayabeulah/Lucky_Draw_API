@@ -136,7 +136,7 @@ module.exports.sendWhatsAppTemplateMessage = async function ({ mobileNo, otpValu
     }
 
     const data = {
-      to: `91${  mobileNo}`,
+      to: `91${mobileNo}`,
       type: 'template',
       template: {
         language: {
@@ -172,7 +172,77 @@ module.exports.sendWhatsAppTemplateMessage = async function ({ mobileNo, otpValu
     await axios.post(getWhatsAppUrl, data, configURL);
     return true;
   } catch (error) {
-    await errorlogService.errorlog(constants.ERROR_LOG_MESSAGE.PLAT_FORM_NAME, 'Common-Service', error, 'sendWhatsAppTemplateMessage');
+    const apiError = error?.response?.data
+      ? JSON.stringify(error.response.data)
+      : (error.message || error);
+    await errorlogService.errorlog(
+      constants.ERROR_LOG_MESSAGE.PLAT_FORM_NAME,
+      'Common-Service',
+      apiError,
+      'sendWhatsAppTemplateMessage'
+    );
+    return false;
+  }
+};
+
+module.exports.sendWhatsAppWinnerMessage = async function ({ name, mobileNo }) {
+  try {
+    const cleanName = String(name || '')
+      .replace(/[\r\n\t]/g, ' ')
+      .replace(/ {5,}/g, '    ')
+      .trim();
+    const cleanMobile = String(mobileNo || '').replace(/\D/g, '').slice(-10);
+
+    if (!cleanMobile || cleanMobile.length !== 10 || !cleanName) {
+      return false;
+    }
+
+    const configURL = {
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    };
+
+    const getWhatsAppUrl = process.env.WHATSAPPTEXT;
+    if (!getWhatsAppUrl) {
+      return false;
+    }
+
+    const data = {
+      to: `91${cleanMobile}`,
+      type: 'template',
+      template: {
+        language: {
+          policy: 'deterministic',
+          code: 'en'
+        },
+        name: constants.SETTINGS.WHATSAPP.WINNER_TEMPLATE_NAME,
+        components: [
+          {
+            type: 'body',
+            parameters: [
+              {
+                type: 'text',
+                text: cleanName
+              }
+            ]
+          }
+        ]
+      }
+    };
+
+    await axios.post(getWhatsAppUrl, data, configURL);
+    return true;
+  } catch (error) {
+    const apiError = error?.response?.data
+      ? JSON.stringify(error.response.data)
+      : (error.message || error);
+    await errorlogService.errorlog(
+      constants.ERROR_LOG_MESSAGE.PLAT_FORM_NAME,
+      'Common-Service',
+      apiError,
+      'sendWhatsAppWinnerMessage'
+    );
     return false;
   }
 };

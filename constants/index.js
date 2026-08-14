@@ -47,7 +47,8 @@ module.exports = {
       }
     },
     WHATSAPP: {
-      TEMPLATE_NAME: 'ncc_vendor_otp'
+      TEMPLATE_NAME: 'ncc_vendor_otp',
+      WINNER_TEMPLATE_NAME: 'independence_day_event'
     }
   },
   requestValidationMessage: {

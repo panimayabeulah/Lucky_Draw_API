@@ -111,9 +111,19 @@ module.exports.updateStatus = async (req) => {
 
     await client.query('COMMIT');
 
+    const winner = result.rows[0];
+    const mobileNo = String(winner.reg_mobile_no || '').replace(/\D/g, '').slice(-10);
+    const winnerMsgSent = await commonService.sendWhatsAppWinnerMessage({
+      name: winner.reg_user_name,
+      mobileNo
+    });
+
     return {
       ...constants.COMMON.UPDATE_RESPONSE,
-      data: mapRow(result.rows[0], 0)
+      data: {
+        ...mapRow(winner, 0),
+        winner_msg_sent: winnerMsgSent
+      }
     };
   } catch (error) {
     try { await client.query('ROLLBACK'); } catch (_) { /* ignore */ }
